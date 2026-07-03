@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Portfolio Control Panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #1e40af;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --bg-main: #0b0f19;
+            --bg-panel: #131c31;
+            --bg-input: #070a11;
+            --border-color: rgba(59, 130, 246, 0.15);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Outfit', sans-serif;
+            --transition: all 0.25s ease-in-out;
+            --glow-shadow: 0 4px 20px rgba(59, 130, 246, 0.15);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-main); }
+        ::-webkit-scrollbar-thumb { background: var(--bg-panel); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+        /* Login Screen */
+        #login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .login-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+        }
+
+        .login-card h2 {
+            font-family: var(--font-display);
+            margin-bottom: 15px;
+            font-size: 1.75rem;
+        }
+
+        .login-card p {
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        .login-error {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--danger);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: white;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+
+        .login-card button {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .login-card button:hover { background: var(--primary-dark); }
+
+        /* Dashboard */
+        #dashboard-screen {
+            display: none;
+            grid-template-columns: 260px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        aside {
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border-color);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+        }
+
+        .aside-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 35px;
+            padding-left: 10px;
+        }
+
+        .aside-header i { color: var(--primary); }
+
+        .menu-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-grow: 1;
+        }
+
+        .menu-item button {
+            width: 100%;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 12px 15px;
+            text-align: left;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition);
+        }
+
+        .menu-item button:hover {
+            background: rgba(59, 130, 246, 0.05);
+            color: var(--text-main);
+        }
+
+        .menu-item.active button {
+            background: var(--primary);
+            color: white;
+            box-shadow: var(--glow-shadow);
+        }
+
+        .btn-logout {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--danger);
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: var(--transition);
+            margin-top: 20px;
+        }
+
+        .btn-logout:hover {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--danger);
+        }
+
+        /* Main Area */
+        main {
+            padding: 40px;
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        .main-header h1 {
+            font-family: var(--font-display);
+            font-size: 1.85rem;
+        }
+
+        .btn-view-site {
+            text-decoration: none;
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .btn-view-site:hover {
+            background: var(--primary);
+            color: white;
+            box-shadow: var(--glow-shadow);
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            display: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #34d399;
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #f87171;
+        }
+
+        /* Form Panels */
+        .form-panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-panel h3 {
+            font-family: var(--font-display);
+            margin-bottom: 20px;
+            font-size: 1.35rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-grid.full { grid-template-columns: 1fr; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group.span-2 { grid-column: span 2; }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .form-control {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 10px 14px;
+            border-radius: 8px;
+            outline: none;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: var(--glow-shadow);
+        }
+
+        textarea.form-control { min-height: 100px; resize: vertical; }
+
+        .btn-submit {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        .btn-submit:hover {
+            background: var(--primary-dark);
+            box-shadow: var(--glow-shadow);
+        }
+
+        .btn-action-edit {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-action-edit:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-delete {
+            background: none;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-delete:hover {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--danger);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .manage-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .manage-item {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .manage-item:hover { border-color: rgba(59, 130, 246, 0.4); }
+
+        .manage-info h4 {
+            font-size: 1.05rem;
+            margin-bottom: 4px;
+        }
+
+        .manage-info p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .action-group { display: flex; gap: 10px; }
+
+        .photo-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary);
+            margin: 10px 0;
+        }
+
+        @media (max-width: 768px) {
+            #dashboard-screen { grid-template-columns: 1fr; }
+            aside {
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                position: relative;
+                padding: 20px;
+            }
+            .menu-list { flex-direction: row; overflow-x: auto; padding-bottom: 10px; }
+            .menu-item button { white-space: nowrap; padding: 10px 15px; }
+            .btn-logout { margin-top: 0; }
+            main { padding: 20px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .form-group.span-2 { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+    <div class="login-card">
+        <h2><i class="fa-solid fa-sliders" style="color:var(--primary);"></i> Portfolio Manager</h2>
+        <p>Enter administrative credentials to proceed.</p>
+        <div class="login-error" id="login-error-banner">Invalid Admin Password</div>
+        <form id="login-form">
+            <input type="password" id="admin-password" placeholder="Enter password" required>
+            <button type="submit">Log In <i class="fa-solid fa-right-to-bracket"></i></button>
+        </form>
+        <p style="color:var(--text-muted);font-size:0.8rem;margin-top:15px;">Password: admin123</p>
+    </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard-screen">
+    <aside>
+        <div class="aside-header">
+            <i class="fa-solid fa-sliders"></i> Control Center
+        </div>
+        <ul class="menu-list">
+            <li class="menu-item active" data-tab="profile"><button><i class="fa-solid fa-address-card"></i> Profile</button></li>
+            <li class="menu-item" data-tab="socials"><button><i class="fa-solid fa-share-nodes"></i> Social Links</button></li>
+            <li class="menu-item" data-tab="projects"><button><i class="fa-solid fa-diagram-project"></i> Projects</button></li>
+            <li class="menu-item" data-tab="skills"><button><i class="fa-solid fa-brain"></i> Skills</button></li>
+            <li class="menu-item" data-tab="achievements"><button><i class="fa-solid fa-trophy"></i> Achievements</button></li>
+            <li class="menu-item" data-tab="messages"><button><i class="fa-solid fa-inbox"></i> Messages</button></li>
+        </ul>
+        <button class="btn-logout" id="btn-dashboard-logout">
+            Log Out <i class="fa-solid fa-power-off"></i>
+        </button>
+    </aside>
+
+    <main>
+        <div class="main-header">
+            <h1 id="dashboard-tab-title">Profile Settings</h1>
+            <a href="/index.html" target="_blank" class="btn-view-site">View Live Portfolio <i class="fa-solid fa-square-up-right"></i></a>
+        </div>
+
+        <div class="alert alert-success" id="alert-banner-success">Changes saved successfully!</div>
+        <div class="alert alert-danger" id="alert-banner-danger">An error occurred while saving.</div>
+
+        <!-- Tab: Profile -->
+        <div class="tab-content active" id="tab-profile">
+            <div class="form-panel">
+                <h3>Core Details</h3>
+                <form id="form-profile-details">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="profile-name">Full Name</label>
+                            <input type="text" id="profile-name" class="form-control" placeholder="Your Name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-tagline">Tagline</label>
+                            <input type="text" id="profile-tagline" class="form-control" placeholder="B.Tech Computer Science Student" required>
+                        </div>
+                        <div class="form-group span-2">
+                            <label for="profile-about">About Me</label>
+                            <textarea id="profile-about" class="form-control" placeholder="Detailed professional bio..." required></textarea>
+                        </div>
+                        <!-- ====== PROFILE PHOTO SECTION ====== -->
+                        <div class="form-group span-2">
+                            <label>Profile Photo</label>
+                            <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+                                <div>
+                                    <img id="profile-photo-preview" class="photo-preview" src="" alt="Profile Photo" style="display:none;">
+                                    <div id="profile-photo-placeholder" style="width:100px;height:100px;border-radius:50%;background:#070a11;border:2px dashed var(--border-color);display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:2rem;">
+                                        <i class="fa-solid fa-user"></i>
+                                    </div>
+                                </div>
+                                <div style="flex:1;">
+                                    <input type="file" id="profile-photo-file" accept="image/*" style="width:100%;padding:10px;background:var(--bg-input);border:1px solid var(--border-color);color:white;border-radius:8px;cursor:pointer;">
+                                    <p style="color:var(--text-muted);font-size:0.8rem;margin-top:5px;">
+                                        <i class="fa-solid fa-info-circle"></i> Upload a photo (JPG, PNG, GIF) - Max 5MB
+                                    </p>
+                                    <button type="button" class="btn-submit" onclick="removePhoto()" style="margin-top:10px;background:var(--danger);">
+                                        <i class="fa-solid fa-trash"></i> Remove Photo
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- ====== END PROFILE PHOTO SECTION ====== -->
+                    </div>
+                    <button type="submit" class="btn-submit">Update Profile <i class="fa-solid fa-save"></i></button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tab: Social Links -->
+        <div class="tab-content" id="tab-socials">
+            <div class="form-panel">
+                <h3>Social Profiles</h3>
+                <form id="form-social-links">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label><i class="fa-brands fa-github"></i> GitHub</label>
+                            <input type="url" id="social-github" class="form-control" placeholder="https://github.com/username">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-brands fa-linkedin-in"></i> LinkedIn</label>
+                            <input type="url" id="social-linkedin" class="form-control" placeholder="https://linkedin.com/in/username">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-terminal"></i> LeetCode</label>
+                            <input type="url" id="social-leetcode" class="form-control" placeholder="https://leetcode.com/username">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-envelope"></i> Email</label>
+                            <input type="email" id="social-email" class="form-control" placeholder="your@email.com">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit">Save Social Links <i class="fa-solid fa-save"></i></button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tab: Projects -->
+        <div class="tab-content" id="tab-projects">
+            <div class="form-panel">
+                <h3>Add New Project</h3>
+                <form id="form-project-add">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="proj-title">Project Title</label>
+                            <input type="text" id="proj-title" class="form-control" placeholder="Project Name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="proj-link">Link / GitHub URL</label>
+                            <input type="url" id="proj-link" class="form-control" placeholder="https://github.com/username/project">
+                        </div>
+                        <div class="form-group span-2">
+                            <label for="proj-desc">Project Description</label>
+                            <textarea id="proj-desc" class="form-control" placeholder="Explain your project..." required></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit">Add Project <i class="fa-solid fa-circle-plus"></i></button>
+                </form>
+            </div>
+            <div class="form-panel">
+                <h3>Current Projects</h3>
+                <div class="manage-list" id="projects-manage-container"></div>
+            </div>
+        </div>
+
+        <!-- Tab: Skills -->
+        <div class="tab-content" id="tab-skills">
+            <div class="form-panel">
+                <h3>Add Skill</h3>
+                <form id="form-skill-add">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="skill-name">Skill Name</label>
+                            <input type="text" id="skill-name" class="form-control" placeholder="Python, Docker, etc." required>
+                        </div>
+                        <div class="form-group">
+                            <label for="skill-cat">Category</label>
+                            <select id="skill-cat" class="form-control" required>
+                                <option value="Languages & Frameworks">Languages & Frameworks</option>
+                                <option value="Database & Cloud">Database & Cloud</option>
+                                <option value="Tools & DevOps">Tools & DevOps</option>
+                                <option value="General & Soft Skills">General & Soft Skills</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="skill-prof">Proficiency (%)</label>
+                            <input type="number" id="skill-prof" class="form-control" min="10" max="100" value="80" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit">Add Skill <i class="fa-solid fa-plus"></i></button>
+                </form>
+            </div>
+            <div class="form-panel">
+                <h3>Current Skills</h3>
+                <div class="manage-list" id="skills-manage-container"></div>
+            </div>
+        </div>
+
+        <!-- Tab: Achievements -->
+        <div class="tab-content" id="tab-achievements">
+            <div class="form-panel">
+                <h3>Add Achievement</h3>
+                <form id="form-ach-add">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="ach-title">Achievement Title</label>
+                            <input type="text" id="ach-title" class="form-control" placeholder="1st Prize Hackathon" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="ach-date">Date</label>
+                            <input type="text" id="ach-date" class="form-control" placeholder="December 2025" required>
+                        </div>
+                        <div class="form-group span-2">
+                            <label for="ach-desc">Description</label>
+                            <textarea id="ach-desc" class="form-control" placeholder="Details about this achievement..." required></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit">Add Achievement <i class="fa-solid fa-trophy"></i></button>
+                </form>
+            </div>
+            <div class="form-panel">
+                <h3>Current Achievements</h3>
+                <div class="manage-list" id="ach-manage-container"></div>
+            </div>
+        </div>
+
+        <!-- Tab: Messages -->
+        <div class="tab-content" id="tab-messages">
+            <div class="form-panel">
+                <h3>Contact Form Submissions</h3>
+                <div class="manage-list" id="messages-container">
+                    <p style="color:var(--text-muted);">No messages yet. Contact form submissions will appear here.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal" id="edit-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="edit-modal-title">Edit Item</h2>
+            <button class="modal-close" id="edit-modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="form-edit-item">
+                <div id="edit-fields-container"></div>
+                <div style="margin-top:25px;display:flex;gap:15px;justify-content:flex-end;">
+                    <button type="button" class="btn-delete" id="btn-edit-cancel" style="padding:10px 20px;">Cancel</button>
+                    <button type="submit" class="btn-submit">Save Changes <i class="fa-solid fa-circle-check"></i></button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // CLIENT-SIDE ADMIN PANEL - Uses localStorage
+    // Password: admin123 (from server.js)
+    // ============================================================
+
+    const ADMIN_PASSWORD = 'admin123';
+    let portfolioData = {};
+    let activeEditCategory = '';
+    let activeEditId = '';
+
+    // --- AUTHENTICATION ---
+    document.getElementById('login-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const password = document.getElementById('admin-password').value;
+        const errorBanner = document.getElementById('login-error-banner');
+
+        if (password === ADMIN_PASSWORD) {
+            sessionStorage.setItem('adminLoggedIn', 'true');
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('dashboard-screen').style.display = 'grid';
+            errorBanner.style.display = 'none';
+            loadDashboardData();
+        } else {
+            errorBanner.style.display = 'block';
+            document.getElementById('admin-password').value = '';
+        }
+    });
+
+    document.getElementById('btn-dashboard-logout').addEventListener('click', function() {
+        sessionStorage.removeItem('adminLoggedIn');
+        location.reload();
+    });
+
+    // Check session on load
+    window.onload = function() {
+        if (sessionStorage.getItem('adminLoggedIn') === 'true') {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('dashboard-screen').style.display = 'grid';
+            loadDashboardData();
+        }
+    };
+
+    // --- TAB SWITCHING ---
+    document.querySelectorAll('.menu-item').forEach(item => {
+        item.addEventListener('click', function() {
+            const tabName = this.getAttribute('data-tab');
+            
+            document.querySelectorAll('.menu-item').forEach(mi => mi.classList.remove('active'));
+            this.classList.add('active');
+
+            document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+
+            document.getElementById('dashboard-tab-title').innerText = this.innerText.trim();
+        });
+    });
+
+    // --- LOAD DATA FROM localStorage ---
+    function loadDashboardData() {
+        const saved = localStorage.getItem('portfolioData');
+        if (saved) {
+            portfolioData = JSON.parse(saved);
+        } else {
+            // Initialize empty data structure
+            portfolioData = {
+                profile: { name: 'Your Name', tagline: 'B.Tech Student', about: '', photo: '' },
+                socials: { github: '', linkedin: '', leetcode: '', email: '' },
+                projects: [],
+                skills: [],
+                achievements: [],
+                messages: []
+            };
+            saveData();
+        }
+
+        populateProfileForm(portfolioData.profile);
+        populateSocialsForm(portfolioData.socials);
+        populateProjectsList(portfolioData.projects || []);
+        populateSkillsList(portfolioData.skills || []);
+        populateAchievementsList(portfolioData.achievements || []);
+        populateMessagesList(portfolioData.messages || []);
+    }
+
+    function saveData() {
+        localStorage.setItem('portfolioData', JSON.stringify(portfolioData));
+    }
+
+    // --- POPULATE FORMS ---
+    function populateProfileForm(profile) {
+        if (!profile) return;
+        document.getElementById('profile-name').value = profile.name || '';
+        document.getElementById('profile-tagline').value = profile.tagline || '';
+        document.getElementById('profile-about').value = profile.about || '';
+        
+        // Show profile photo
+        if (profile.photo) {
+            document.getElementById('profile-photo-preview').src = profile.photo;
+            document.getElementById('profile-photo-preview').style.display = 'block';
+            document.getElementById('profile-photo-placeholder').style.display = 'none';
+        } else {
+            document.getElementById('profile-photo-preview').style.display = 'none';
+            document.getElementById('profile-photo-placeholder').style.display = 'flex';
+        }
+    }
+
+    function populateSocialsForm(socials) {
+        if (!socials) return;
+        document.getElementById('social-github').value = socials.github || '';
+        document.getElementById('social-linkedin').value = socials.linkedin || '';
+        document.getElementById('social-leetcode').value = socials.leetcode || '';
+        document.getElementById('social-email').value = socials.email || '';
+    }
+
+    function populateProjectsList(projects) {
+        const container = document.getElementById('projects-manage-container');
+        container.innerHTML = '';
+        if (!projects || projects.length === 0) {
+            container.innerHTML = '<p style="color:var(--text-muted);font-size:0.9rem;">No projects added yet.</p>';
+            return;
+        }
+
+        projects.forEach((p, index) => {
+            const row = document.createElement('div');
+            row.className = 'manage-item';
+            const id = p.id || 'proj-' + index;
+            row.innerHTML = `
+                <div class="manage-info">
+                    <h4>${p.title || 'Untitled'}</h4>
+                    <p>${(p.description || '').substring(0, 80)}...</p>
+                </div>
+                <div class="action-group">
+                    <button class="btn-action-edit" onclick="openEditModal('projects', '${id}')"><i class="fa-solid fa-edit"></i> Edit</button>
+                    <button class="btn-delete" onclick="deleteItem('projects', '${id}')"><i class="fa-solid fa-trash"></i> Delete</button>
+                </div>
+            `;
+            container.appendChild(row);
+        });
+    }
+
+    function populateSkillsList(skills) {
+        const container = document.getElementById('skills-manage-container');
+        container.innerHTML = '';
+        if (!skills || skills.length === 0) {
+            container.innerHTML = '<p style="color:var(--text-muted);font-size:0.9rem;">No skills added yet.</p>';
+            return;
+        }
+
+        skills.forEach((s, index) => {
+            const row = document.createElement('div');
+            row.className = 'manage-item';
+            const id = s.id || 'skill-' + index;
+            row.innerHTML = `
+                <div class="manage-info">
+                    <h4>${s.name || 'Unnamed'} (${s.proficiency || 0}%)</h4>
+                    <p>Category: ${s.category || 'General'}</p>
+                </div>
+                <div class="action-group">
+                    <button class="btn-action-edit" onclick="openEditModal('skills', '${id}')"><i class="fa-solid fa-edit"></i> Edit</button>
+                    <button class="btn-delete" onclick="deleteItem('skills', '${id}')"><i class="fa-solid fa-trash"></i> Delete</button>
+                </div>
+            `;
+            container.appendChild(row);
+        });
+    }
+
+    function populateAchievementsList(achievements) {
+        const container = document.getElementById('ach-manage-container');
+        container.innerHTML = '';
+        if (!achievements || achievements.length === 0) {
+            container.innerHTML = '<p style="color:var(--text-muted);font-size:0.9rem;">No achievements added yet.</p>';
+            return;
+        }
+
+        achievements.forEach((a, index) => {
+            const row = document.createElement('div');
+            row.className = 'manage-item';
+            const id = a.id || 'ach-' + index;
+            row.innerHTML = `
+                <div class="manage-info">
+                    <h4>${a.title || 'Untitled'}</h4>
+                    <p>${a.date || ''} - ${(a.description || '').substring(0, 60)}...</p>
+                </div>
+                <div class="action-group">
+                    <button class="btn-action-edit" onclick="openEditModal('achievements', '${id}')"><i class="fa-solid fa-edit"></i> Edit</button>
+                    <button class="btn-delete" onclick="deleteItem('achievements', '${id}')"><i class="fa-solid fa-trash"></i> Delete</button>
+                </div>
+            `;
+            container.appendChild(row);
+        });
+    }
+
+    function populateMessagesList(messages) {
+        const container = document.getElementById('messages-container');
+        container.innerHTML = '';
+        if (!messages || messages.length === 0) {
+            container.innerHTML = '<p style="color:var(--text-muted);">No messages yet. Contact form submissions will appear here.</p>';
+            return;
+        }
+
+        messages.slice().reverse().forEach(m => {
+            const card = document.createElement('div');
+            card.className = 'message-card';
+            card.innerHTML = `
+                <div class="message-meta">
+                    <span>From: ${m.name || 'Anonymous'} (${m.email || 'No email'})</span>
+                    <span class="date">${m.date || ''}</span>
+                </div>
+                <h4>Subject: ${m.subject || 'No subject'}</h4>
+                <p class="body">${m.message || ''}</p>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    // --- CRUD OPERATIONS ---
+    function deleteItem(category, id) {
+        if (!confirm('Are you sure you want to delete this entry?')) return;
+        
+        if (category === 'projects') {
+            portfolioData.projects = portfolioData.projects.filter(p => (p.id || 'proj-' + portfolioData.projects.indexOf(p)) !== id);
+        } else if (category === 'skills') {
+            portfolioData.skills = portfolioData.skills.filter(s => (s.id || 'skill-' + portfolioData.skills.indexOf(s)) !== id);
+        } else if (category === 'achievements') {
+            portfolioData.achievements = portfolioData.achievements.filter(a => (a.id || 'ach-' + portfolioData.achievements.indexOf(a)) !== id);
+        }
+
+        saveData();
+        loadDashboardData();
+        showFeedback(true, 'Deleted successfully!');
+    }
+
+    // --- MODAL EDIT ---
+    function openEditModal(category, id) {
+        activeEditCategory = category;
+        activeEditId = id;
+
+        const container = document.getElementById('edit-fields-container');
+        container.innerHTML = '';
+        const modal = document.getElementById('edit-modal');
+        const modalTitle = document.getElementById('edit-modal-title');
+
+        let item = null;
+        if (category === 'projects') {
+            item = portfolioData.projects.find(p => (p.id || 'proj-' + portfolioData.projects.indexOf(p)) === id);
+            if (!item) return;
+            modalTitle.innerText = 'Edit Project';
+            container.innerHTML = `
+                <div class="form-group">
+                    <label for="edit-proj-title">Project Title</label>
+                    <input type="text" id="edit-proj-title" class="form-control" value="${item.title || ''}" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-proj-link">Link / GitHub URL</label>
+                    <input type="url" id="edit-proj-link" class="form-control" value="${item.link || ''}">
+                </div>
+                <div class="form-group">
+                    <label for="edit-proj-desc">Project Description</label>
+                    <textarea id="edit-proj-desc" class="form-control" required>${item.description || ''}</textarea>
+                </div>
+            `;
+        } else if (category === 'skills') {
+            item = portfolioData.skills.find(s => (s.id || 'skill-' + portfolioData.skills.indexOf(s)) === id);
+            if (!item) return;
+            modalTitle.innerText = 'Edit Skill';
+            container.innerHTML = `
+                <div class="form-group">
+                    <label for="edit-skill-name">Skill Name</label>
+                    <input type="text" id="edit-skill-name" class="form-control" value="${item.name || ''}" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-skill-cat">Category</label>
+                    <select id="edit-skill-cat" class="form-control" required>
+                        <option value="Languages & Frameworks" ${item.category === 'Languages & Frameworks' ? 'selected' : ''}>Languages & Frameworks</option>
+                        <option value="Database & Cloud" ${item.category === 'Database & Cloud' ? 'selected' : ''}>Database & Cloud</option>
+                        <option value="Tools & DevOps" ${item.category === 'Tools & DevOps' ? 'selected' : ''}>Tools & DevOps</option>
+                        <option value="General & Soft Skills" ${item.category === 'General & Soft Skills' ? 'selected' : ''}>General & Soft Skills</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="edit-skill-prof">Proficiency (%)</label>
+                    <input type="number" id="edit-skill-prof" class="form-control" min="10" max="100" value="${item.proficiency || 80}" required>
+                </div>
+            `;
+        } else if (category === 'achievements') {
+            item = portfolioData.achievements.find(a => (a.id || 'ach-' + portfolioData.achievements.indexOf(a)) === id);
+            if (!item) return;
+            modalTitle.innerText = 'Edit Achievement';
+            container.innerHTML = `
+                <div class="form-group">
+                    <label for="edit-ach-title">Achievement Title</label>
+                    <input type="text" id="edit-ach-title" class="form-control" value="${item.title || ''}" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-ach-date">Date</label>
+                    <input type="text" id="edit-ach-date" class="form-control" value="${item.date || ''}" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-ach-desc">Description</label>
+                    <textarea id="edit-ach-desc" class="form-control" required>${item.description || ''}</textarea>
+                </div>
+            `;
+        }
+
+        modal.style.display = 'flex';
+    }
+
+    // Close modal
+    document.getElementById('edit-modal-close-btn').addEventListener('click', function() {
+        document.getElementById('edit-modal').style.display = 'none';
+    });
+
+    document.getElementById('btn-edit-cancel').addEventListener('click', function() {
+        document.getElementById('edit-modal').style.display = 'none';
+    });
+
+    window.addEventListener('click', function(e) {
+        if (e.target === document.getElementById('edit-modal')) {
+            document.getElementById('edit-modal').style.display = 'none';
+        }
+    });
+
+    // Save edit form
+    document.getElementById('form-edit-item').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        if (activeEditCategory === 'projects') {
+            const idx = portfolioData.projects.findIndex(p => (p.id || 'proj-' + portfolioData.projects.indexOf(p)) === activeEditId);
+            if (idx !== -1) {
+                portfolioData.projects[idx].title = document.getElementById('edit-proj-title').value;
+                portfolioData.projects[idx].link = document.getElementById('edit-proj-link').value;
+                portfolioData.projects[idx].description = document.getElementById('edit-proj-desc').value;
+            }
+        } else if (activeEditCategory === 'skills') {
+            const idx = portfolioData.skills.findIndex(s => (s.id || 'skill-' + portfolioData.skills.indexOf(s)) === activeEditId);
+            if (idx !== -1) {
+                portfolioData.skills[idx].name = document.getElementById('edit-skill-name').value;
+                portfolioData.skills[idx].category = document.getElementById('edit-skill-cat').value;
+                portfolioData.skills[idx].proficiency = document.getElementById('edit-skill-prof').value;
+            }
+        } else if (activeEditCategory === 'achievements') {
+            const idx = portfolioData.achievements.findIndex(a => (a.id || 'ach-' + portfolioData.achievements.indexOf(a)) === activeEditId);
+            if (idx !== -1) {
+                portfolioData.achievements[idx].title = document.getElementById('edit-ach-title').value;
+                portfolioData.achievements[idx].date = document.getElementById('edit-ach-date').value;
+                portfolioData.achievements[idx].description = document.getElementById('edit-ach-desc').value;
+            }
+        }
+
+        saveData();
+        loadDashboardData();
+        document.getElementById('edit-modal').style.display = 'none';
+        showFeedback(true, 'Updated successfully!');
+    });
+
+    // --- PROFILE PHOTO FUNCTIONS ---
+    function removePhoto() {
+        portfolioData.profile.photo = '';
+        saveData();
+        document.getElementById('profile-photo-preview').style.display = 'none';
+        document.getElementById('profile-photo-placeholder').style.display = 'flex';
+        document.getElementById('profile-photo-file').value = '';
+        showFeedback(true, 'Photo removed!');
+    }
+
+    // --- PROFILE PHOTO UPLOAD ---
+    document.getElementById('profile-photo-file').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        // Check file size (max 5MB)
+        if (file.size > 5 * 1024 * 1024) {
+            showFeedback(false, 'File too large! Max size is 5MB.');
+            this.value = '';
+            return;
+        }
+
+        // Check file type
+        if (!file.type.startsWith('image/')) {
+            showFeedback(false, 'Please upload an image file!');
+            this.value = '';
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const photoData = e.target.result;
+            
+            // Update preview
+            document.getElementById('profile-photo-preview').src = photoData;
+            document.getElementById('profile-photo-preview').style.display = 'block';
+            document.getElementById('profile-photo-placeholder').style.display = 'none';
+
+            // Save to data
+            portfolioData.profile.photo = photoData;
+            saveData();
+            
+            showFeedback(true, 'Profile photo uploaded successfully!');
+        };
+
+        reader.onerror = function() {
+            showFeedback(false, 'Error reading file. Please try again.');
+        };
+
+        reader.readAsDataURL(file);
+    });
+
+    // --- FORM SUBMISSIONS ---
+    document.getElementById('form-profile-details').addEventListener('submit', function(e) {
+        e.preventDefault();
+        portfolioData.profile.name = document.getElementById('profile-name').value;
+        portfolioData.profile.tagline = document.getElementById('profile-tagline').value;
+        portfolioData.profile.about = document.getElementById('profile-about').value;
+        saveData();
+        showFeedback(true, 'Profile updated!');
+    });
+
+    document.getElementById('form-social-links').addEventListener('submit', function(e) {
+        e.preventDefault();
+        portfolioData.socials.github = document.getElementById('social-github').value;
+        portfolioData.socials.linkedin = document.getElementById('social-linkedin').value;
+        portfolioData.socials.leetcode = document.getElementById('social-leetcode').value;
+        portfolioData.socials.email = document.getElementById('social-email').value;
+        saveData();
+        showFeedback(true, 'Social links saved!');
+    });
+
+    document.getElementById('form-project-add').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const newProject = {
+            id: 'proj-' + Date.now(),
+            title: document.getElementById('proj-title').value,
+            link: document.getElementById('proj-link').value,
+            description: document.getElementById('proj-desc').value
+        };
+        if (!portfolioData.projects) portfolioData.projects = [];
+        portfolioData.projects.push(newProject);
+        saveData();
+        loadDashboardData();
+        document.getElementById('form-project-add').reset();
+        showFeedback(true, 'Project added!');
+    });
+
+    document.getElementById('form-skill-add').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const newSkill = {
+            id: 'skill-' + Date.now(),
+            name: document.getElementById('skill-name').value,
+            category: document.getElementById('skill-cat').value,
+            proficiency: document.getElementById('skill-prof').value
+        };
+        if (!portfolioData.skills) portfolioData.skills = [];
+        portfolioData.skills.push(newSkill);
+        saveData();
+        loadDashboardData();
+        document.getElementById('form-skill-add').reset();
+        showFeedback(true, 'Skill added!');
+    });
+
+    document.getElementById('form-ach-add').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const newAchievement = {
+            id: 'ach-' + Date.now(),
+            title: document.getElementById('ach-title').value,
+            date: document.getElementById('ach-date').value,
+            description: document.getElementById('ach-desc').value
+        };
+        if (!portfolioData.achievements) portfolioData.achievements = [];
+        portfolioData.achievements.push(newAchievement);
+        saveData();
+        loadDashboardData();
+        document.getElementById('form-ach-add').reset();
+        showFeedback(true, 'Achievement added!');
+    });
+
+    // --- FEEDBACK ---
+    function showFeedback(isSuccess, message) {
+        const successEl = document.getElementById('alert-banner-success');
+        const dangerEl = document.getElementById('alert-banner-danger');
+        
+        successEl.style.display = 'none';
+        dangerEl.style.display = 'none';
+
+        if (isSuccess) {
+            successEl.innerText = message || 'Changes saved successfully!';
+            successEl.style.display = 'block';
+            setTimeout(() => successEl.style.display = 'none', 4000);
+        } else {
+            dangerEl.innerText = message || 'An error occurred.';
+            dangerEl.style.display = 'block';
+            setTimeout(() => dangerEl.style.display = 'none', 4500);
+        }
+    }
+</script>
+</body>
+</html>
